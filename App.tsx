@@ -24,6 +24,7 @@ const Settings = lazy(() => import('./components/Settings'));
 const Home = lazy(() => import('./components/Home'));
 const AIPractice = lazy(() => import('./components/AIPractice'));
 const Admin = lazy(() => import('./components/Admin'));
+const AdminAuthPortal = lazy(() => import('./components/AdminAuthPortal'));
 const AccessDenied = lazy(() => import('./components/AccessDenied'));
 const UpgradeRequired = lazy(() => import('./components/UpgradeRequired'));
 const LoginRequired = lazy(() => import('./components/LoginRequired'));
@@ -331,12 +332,12 @@ const App: React.FC = () => {
                                 )
                             } />
                             <Route path="/admin" element={
-                                isAuthenticated && currentUser ? (
+                                isAuthenticated && currentUser && currentUser.role === 'Admin' ? (
                                     <AdminPageWrapper>
-                                        {currentUser.role === 'Admin' ? <Admin/> : <AccessDenied />}
+                                        <Admin/>
                                     </AdminPageWrapper>
                                 ) : (
-                                    <PageWrapper><LoginRequired /></PageWrapper>
+                                    <PageWrapper><AdminAuthPortal /></PageWrapper>
                                 )
                             } />
                             

@@ -41,8 +41,8 @@ const Footer: React.FC = () => {
             <FooterLink key={page} page={page} />
           ))}
         </div>
-        <p className="text-sm">
-          © {new Date().getFullYear()} The Cyber Guardian Collective. All rights reserved. | A Collective of CyberPlanet LLC.
+        <p className="text-xs text-slate-500">
+          © {new Date().getFullYear()} The Cyber Guardian Collective. All rights reserved. | A Collective of CyberPlanet LLC. | <Link to="/admin" className="text-slate-600 hover:text-slate-400 transition-colors">Admin Portal</Link>
         </p>
       </div>
     </footer>

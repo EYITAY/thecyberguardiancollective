@@ -65,16 +65,14 @@ const HeaderAuth: React.FC = () => {
                         >
                             My Profile
                         </Link>
-                        {currentUser.role === 'Admin' && (
-                            <Link
-                                to="/admin"
-                                onClick={() => setIsOpen(false)}
-                                className="block px-4 py-2 text-sm text-brand-primary hover:bg-slate-700/50 transition-colors font-medium"
-                                role="menuitem"
-                            >
-                                Admin Panel
-                            </Link>
-                        )}
+                        <Link
+                            to="/admin"
+                            onClick={() => setIsOpen(false)}
+                            className="block px-4 py-2 text-sm text-purple-400 hover:bg-slate-700/50 transition-colors font-medium"
+                            role="menuitem"
+                        >
+                            {currentUser.role === 'Admin' ? 'Admin Panel' : 'Admin Portal'}
+                        </Link>
                         <button
                             onClick={handleLogout}
                             className="w-full text-left block px-4 py-2 text-sm text-red-400 hover:bg-slate-700/50 hover:text-red-300 transition-colors border-t border-brand-border"

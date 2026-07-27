@@ -617,7 +617,8 @@ async function seedDB() {
   // Seed Users
   Object.values(mockAuthors).forEach((author: any) => {
     // Seed default passwords
-    const passwordText = author.role === 'Admin' ? 'adminpassword' : 'password';
+    const defaultAdminPassword = process.env.ADMIN_PASSWORD || 'adminpassword';
+    const passwordText = author.role === 'Admin' ? defaultAdminPassword : 'password';
     db.users.push({
       ...author,
       passwordHash: bcrypt.hashSync(passwordText, 10),
@@ -718,6 +719,88 @@ app.post('/api/auth/register', (req, res) => {
 
   const { passwordHash, ...userResponse } = newUser;
   res.status(201).json({ user: userResponse, token });
+});
+
+// Admin Register (Sign up as Admin)
+app.post('/api/auth/admin-register', (req, res) => {
+  const { name, email, password, adminKey } = req.body;
+  if (!name || !email || !password) {
+    return res.status(400).json({ error: 'Missing registration details' });
+  }
+
+  const requiredKey = process.env.ADMIN_SECRET_KEY || 'CYBER_ADMIN_2026';
+  if (adminKey && adminKey !== requiredKey) {
+    return res.status(403).json({ error: 'Invalid Admin Access Key' });
+  }
+
+  const existing = db.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+  if (existing) {
+    return res.status(400).json({ error: 'Email already registered. Try signing in or upgrading your existing account.' });
+  }
+
+  const id = `admin-${Date.now()}`;
+  const newAdmin = {
+    _id: id,
+    _creationTime: Date.now(),
+    id,
+    name,
+    email: email.toLowerCase(),
+    role: 'Admin' as const,
+    tier: 'Annual',
+    avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
+    monthlyCredits: 999,
+    creditsUsed: 0,
+    passwordHash: bcrypt.hashSync(password, 10),
+    familyName: 'Admin Guard',
+    streakCount: 10,
+    lastCheckedIn: null,
+    routerChecklist: {},
+    mediaChecklist: {},
+    passwordChecklist: {},
+    quizCompleted: true,
+    securityIndex: 100,
+    agreedToGuidelines: true
+  };
+
+  db.users.push(newAdmin);
+  saveUserToSupabase(newAdmin);
+
+  const token = jwt.sign(
+    { _id: newAdmin._id, email: newAdmin.email, role: newAdmin.role, tier: newAdmin.tier },
+    JWT_SECRET,
+    { expiresIn: '7d' }
+  );
+
+  const { passwordHash, ...userResponse } = newAdmin;
+  res.status(201).json({ user: userResponse, token });
+});
+
+// Upgrade existing logged in user to Admin role
+app.post('/api/auth/upgrade-to-admin', authenticateToken, (req: any, res) => {
+  const { adminKey } = req.body;
+  const requiredKey = process.env.ADMIN_SECRET_KEY || 'CYBER_ADMIN_2026';
+  
+  if (!adminKey || adminKey !== requiredKey) {
+    return res.status(403).json({ error: 'Invalid Admin Access Key' });
+  }
+
+  const user = db.users.find(u => u._id === req.user._id);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  user.role = 'Admin';
+  user.tier = 'Annual';
+  saveUserToSupabase(user);
+
+  const token = jwt.sign(
+    { _id: user._id, email: user.email, role: user.role, tier: user.tier },
+    JWT_SECRET,
+    { expiresIn: '7d' }
+  );
+
+  const { passwordHash, ...userResponse } = user;
+  res.json({ message: 'Upgraded to Administrator successfully!', user: userResponse, token });
 });
 
 // Login
@@ -1263,6 +1346,52 @@ app.delete('/api/admin/announcements/:id', authenticateToken, requireAdmin, (req
   db.announcements = db.announcements.filter(a => a._id !== id);
   deleteAnnouncementFromSupabase(id);
   res.json({ success: true });
+});
+
+// Manage Admin & User Passwords/Roles
+app.get('/api/admin/users', authenticateToken, requireAdmin, (req, res) => {
+  const safeUsers = db.users.map(({ passwordHash, ...u }) => u);
+  res.json(safeUsers);
+});
+
+app.put('/api/admin/users/:userId/password', authenticateToken, requireAdmin, (req, res) => {
+  const { userId } = req.params;
+  const { newPassword } = req.body;
+  
+  if (!newPassword || newPassword.length < 6) {
+    return res.status(400).json({ error: 'Password must be at least 6 characters long' });
+  }
+
+  const user = db.users.find(u => u._id === userId || u.id === userId);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  user.passwordHash = bcrypt.hashSync(newPassword, 10);
+  saveUserToSupabase(user);
+
+  const { passwordHash, ...safeUser } = user;
+  res.json({ message: 'Password updated successfully', user: safeUser });
+});
+
+app.put('/api/admin/users/:userId/role', authenticateToken, requireAdmin, (req, res) => {
+  const { userId } = req.params;
+  const { role } = req.body;
+
+  if (role !== 'Admin' && role !== 'Member') {
+    return res.status(400).json({ error: 'Invalid role' });
+  }
+
+  const user = db.users.find(u => u._id === userId || u.id === userId);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  user.role = role;
+  saveUserToSupabase(user);
+
+  const { passwordHash, ...safeUser } = user;
+  res.json({ message: 'User role updated successfully', user: safeUser });
 });
 
 // ==========================================
