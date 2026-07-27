@@ -1,0 +1,7 @@
+{
+  "name": "The Cyber Guardian Collective",
+  "description": "A community dedicated to protecting families in the digital age. Join The Cyber Guardian Collective.",
+  "prompt": "",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

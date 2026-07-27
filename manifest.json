@@ -1,0 +1,23 @@
+{
+  "short_name": "The Cyber Guardian Collective",
+  "name": "The Cyber Guardian Collective",
+  "description": "A community dedicated to protecting families in the digital age.",
+  "icons": [
+    {
+      "src": "https://i.imgur.com/8Q1Z3tV.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://i.imgur.com/8Q1Z3tV.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#0f172a",
+  "background_color": "#0f172a"
+}
