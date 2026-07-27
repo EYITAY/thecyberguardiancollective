@@ -49,16 +49,15 @@ export const AccessibilityProvider: FC<{ children: ReactNode }> = ({ children })
 
         const root = document.documentElement;
         const body = document.body;
-        const contentWrapper = document.querySelector('.main-content-wrapper');
 
         // Contrast Modes
         body.classList.remove('high-contrast');
-        contentWrapper?.classList.remove('grayscale-mode');
+        root.classList.remove('grayscale-mode');
         
         if (settings.contrastMode === 'high') {
             body.classList.add('high-contrast');
         } else if (settings.contrastMode === 'grayscale') {
-            contentWrapper?.classList.add('grayscale-mode');
+            root.classList.add('grayscale-mode');
         }
 
         // Animations
